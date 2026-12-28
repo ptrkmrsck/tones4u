@@ -102,31 +102,15 @@
 	};
 
 	const lockToggle = (e) => {
-		if (!e.target.closest('input, label')) {
-			tone.locked = !tone.locked;
-		}
-	};
-
-	const handleKeydown = (e) => {
-		if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-			e.preventDefault();
+		if (!e.target.matches('input')) {
 			tone.locked = !tone.locked;
 		}
 	};
 </script>
 
-<div
-	class={['node', { locked: tone.locked }]}
-	role="button"
-	tabindex="0"
-	aria-pressed={tone.locked}
-	title={tone.locked ? 'click to unlock frequency' : 'click to lock frequency'}
-	onclick={lockToggle}
-	onkeydown={handleKeydown}
->
+<div class={['node', { locked: tone.locked }]} onclick={lockToggle}>
 	<input
 		title="click for tone"
-		aria-label={`Toggle tone ${toneId}`}
 		type="checkbox"
 		name={`tone-toggle-${toneId}`}
 		id={`tone-toggle-${toneId}`}

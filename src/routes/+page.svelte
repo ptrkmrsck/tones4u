@@ -83,9 +83,7 @@
 			<Menu onclose={() => (menuToggle = false)} />
 		</div>
 	{:else}
-		<button type="button" class="menu" aria-label="Open menu" onclick={() => (menuToggle = true)}>
-			???
-		</button>
+		<button class="menu" onclick={() => (menuToggle = true)}>???</button>
 	{/if}
 
 	<button type="button" class="rndm" onclick={rndmFreqs}>rndm</button>
@@ -101,7 +99,6 @@
 
 	<input
 		title="turn all on/off"
-		aria-label="Turn all tones on or off"
 		type="checkbox"
 		name="startstop-all"
 		id="startstop-all"
