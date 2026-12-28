@@ -1,5 +1,5 @@
 <script>
-	import { allData } from '$lib/data.js';
+	import { allData } from '#lib/data.js';
 
 	const get = async () => {
 		const response = await fetch('/api.json');

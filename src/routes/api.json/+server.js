@@ -1,5 +1,5 @@
-import { json as json$1 } from '@sveltejs/kit';
-import db from '$lib/db.js';
+import { json } from '@sveltejs/kit';
+import db from '#lib/db.js';
 
 export async function GET() {
 	const { data, error } = await db
@@ -8,7 +8,7 @@ export async function GET() {
 		.eq('approved', true)
 		.order('created_at', { ascending: false });
 
-	return json$1({ data, error });
+	return json({ data, error });
 }
 
 export async function POST({ request }) {

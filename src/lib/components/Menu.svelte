@@ -1,8 +1,8 @@
 <script>
 	import { onMount, createEventDispatcher } from 'svelte';
-	import Archive from '$lib/components/Archive.svelte';
-	import Ramp from '$lib/components/Ramp.svelte';
-	import { makePlaceholder, allData, validateURL } from '$lib/data.js';
+	import Archive from '#lib/components/Archive.svelte';
+	import Ramp from '#lib/components/Ramp.svelte';
+	import { makePlaceholder, allData, validateURL } from '#lib/data.js';
 
 	let value = '';
 	let submitted = false;

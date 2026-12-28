@@ -1,7 +1,6 @@
 <script>
-	import * as Tone from 'tone';
 	import { onMount } from 'svelte';
-	import { replaceStateWithQuery } from '$lib/url';
+	import { replaceStateWithQuery } from '#lib/url.js';
 
 	export let toneData;
 	export let toneId;
@@ -17,7 +16,8 @@
 	$: if (osc) toggle(toneData.status);
 	$: if (osc) osc.type = toneData.osc;
 
-	onMount(() => {
+	onMount(async () => {
+		const Tone = await import('tone');
 		panner = new Tone.Panner({
 			pan
 		}).toDestination();

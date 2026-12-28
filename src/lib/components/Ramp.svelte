@@ -1,5 +1,5 @@
 <script>
-	import { allData } from '$lib/data.js';
+	import { allData } from '#lib/data.js';
 
 	let rampTime = $allData[0].rampTime;
 

@@ -1,8 +1,8 @@
 <script>
-	import Node from '$lib/components/Node.svelte';
-	import Menu from '$lib/components/Menu.svelte';
+	import Node from '#lib/components/Node.svelte';
+	import Menu from '#lib/components/Menu.svelte';
 	import { onMount } from 'svelte';
-	import { allData, rndmmtof, validateURL } from '$lib/data.js';
+	import { allData, rndmmtof, validateURL } from '#lib/data.js';
 
 	let copied = 'click to share';
 	let menuToggle = false;
