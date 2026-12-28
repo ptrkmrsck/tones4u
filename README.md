@@ -29,6 +29,6 @@ npm run lint
 npm run format
 ```
 
-## Tones Archive (Supabase)
+## Tones Archive
 
-The Supabase-backed archive feature is currently disabled; see [docs/archive-db.md](docs/archive-db.md) and git tag `archive-db` for the previous implementation and notes for re-enabling it.
+The community Tones Archive feature is currently disabled; see [docs/archive-db.md](docs/archive-db.md) for how it worked (previous code is preserved at git tag `archive-db`).
