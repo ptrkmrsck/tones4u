@@ -1,10 +1,9 @@
 {
+	"extends": "$app/tsconfig",
+	"include": ["src", "*"],
 	"compilerOptions": {
-		"baseUrl": ".",
-		"paths": {
-			"$lib": ["src/lib"],
-			"$lib/*": ["src/lib/*"]
-		}
-	},
-	"include": ["src/**/*.d.ts", "src/**/*.js", "src/**/*.svelte"]
+		"checkJs": false,
+		"sourceMap": true,
+		"strict": true
+	}
 }
