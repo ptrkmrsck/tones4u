@@ -10,27 +10,6 @@
 
 	let osc, panner;
 
-	$: if (osc) {
-		freqRamp(toneData.freq);
-	}
-	$: if (osc) toggle(toneData.status);
-	$: if (osc) osc.type = toneData.osc;
-
-	onMount(async () => {
-		const Tone = await import('tone');
-		panner = new Tone.Panner({
-			pan
-		}).toDestination();
-
-		// filter = new Tone.Filter(1500, 'lowpass', -24).connect(panner);
-
-		osc = new Tone.Oscillator({
-			frequency: toneData.freq,
-			type: toneData.osc,
-			volume: -Infinity
-		}).connect(panner);
-	});
-
 	let startTone = () => {
 		//turn on tone
 		osc.start();
@@ -60,6 +39,27 @@
 		value = f;
 	};
 
+	$: if (osc) {
+		freqRamp(toneData.freq);
+	}
+	$: if (osc) toggle(toneData.status);
+	$: if (osc) osc.type = toneData.osc;
+
+	onMount(async () => {
+		const Tone = await import('tone');
+		panner = new Tone.Panner({
+			pan
+		}).toDestination();
+
+		// filter = new Tone.Filter(1500, 'lowpass', -24).connect(panner);
+
+		osc = new Tone.Oscillator({
+			frequency: toneData.freq,
+			type: toneData.osc,
+			volume: -Infinity
+		}).connect(panner);
+	});
+
 	const handleChange = (e) => {
 		if (e.target.value > 0 && e.target.value < 10001) {
 			toneData.freq = e.target.value;
@@ -84,8 +84,8 @@
 	/>
 	<label for="start-stop" />
 
-	<label name="click for tone" class={'freq'} for={toneId}
-		>frequency (hz):
+	<label name="click for tone" class="freq" for={toneId}>
+		frequency (hz):
 		<input
 			type="number"
 			min="0"

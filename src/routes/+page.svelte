@@ -72,7 +72,7 @@
 	{/if}
 	<button class="rndm" on:click={rndmFreqs}>rndm</button>
 
-	{#each $allData as toneData, i}
+	{#each $allData as toneData, i (i)}
 		<Node toneId={i + 1} pan={i < $allData.length / 2 ? -1 : 1} bind:toneData />
 	{/each}
 
@@ -89,7 +89,8 @@
 		title="click to copy tones4u sharing link to your clipboard"
 		class="copy"
 		on:click={copyClick}
-		>{copied}
+	>
+		{copied}
 	</button>
 </main>
 
