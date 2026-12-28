@@ -147,7 +147,8 @@
 		cursor: pointer;
 	}
 	input[type='number'] {
-		width: 5.2rem;
+		width: 6rem;
+		padding: 0.1rem 0.25rem;
 		background: inherit;
 		color: inherit;
 		font-family: inherit;
