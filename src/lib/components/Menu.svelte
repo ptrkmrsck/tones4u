@@ -12,11 +12,19 @@
 			tone.osc = osc;
 		}
 	};
+
+	const handleKeydown = (e) => {
+		if (e.key === 'Escape') {
+			onclose?.();
+		}
+	};
 </script>
 
-<div class="background" onclick={onclose}></div>
-<div class="menu-panel">
-	<button class="close" onclick={onclose}>x</button>
+<svelte:window onkeydown={handleKeydown} />
+
+<button type="button" class="background" aria-label="Close menu" onclick={onclose}></button>
+<div class="menu-panel" role="dialog" aria-label="About and settings">
+	<button type="button" class="close" aria-label="Close menu" onclick={onclose}>x</button>
 	<p>Ty for visiting ⏦tones4u.org⏦</p>
 	<p>To turn on a tone click/toggle the <span class="circle">◯</span></p>
 	<p>Make sure your device is not in "silent mode"</p>
@@ -59,6 +67,10 @@
 		width: 100%;
 		height: 100%;
 		z-index: -1;
+		background: transparent;
+		border: none;
+		padding: 0;
+		cursor: default;
 	}
 
 	.close {
