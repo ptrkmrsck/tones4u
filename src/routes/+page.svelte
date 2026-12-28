@@ -1,94 +1,119 @@
 <script>
-	import Node from '#lib/components/Node.svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import Menu from '#lib/components/Menu.svelte';
-	import { onMount } from 'svelte';
-	import { allData, rndmmtof, validateURL } from '#lib/data.js';
+	import Node from '#lib/components/Node.svelte';
+	import { hasActiveToneParams, parseToneQuery, rndmmtof, tones } from '#lib/data.svelte.js';
+	import { syncToneQuery } from '#lib/url.js';
 
-	let copied = 'click to share';
-	let menuToggle = false;
+	let copied = $state('click to share');
+	let menuToggle = $state(false);
+	let copyTimeout = null;
+
+	let allActive = $derived(tones.every((tone) => tone.status));
 
 	onMount(() => {
-		let { validURL, url } = getUrl();
-		// console.log(validURL);
-		// if there is a query string set all freqs to null and reset with query vals
-		if (validURL) {
-			$allData.forEach((x, i) => {
-				$allData[i].freq = null;
-			});
-			for (const [k, v] of url.searchParams.entries()) {
-				$allData[k - 1].freq = v;
+		const url = new URL(window.location.href);
+		const queryTones = parseToneQuery(url);
+
+		if (queryTones.length > 0) {
+			for (const [index, freq] of queryTones) {
+				tones[index].freq = freq;
 			}
-			return;
+		} else {
+			for (const tone of tones) {
+				tone.freq = rndmmtof();
+			}
 		}
 	});
 
-	let rndmFreqs = () => {
-		$allData.forEach((x, i) => {
-			if (!$allData[i].locked) {
-				$allData[i].freq = rndmmtof();
+	onDestroy(() => {
+		if (copyTimeout) clearTimeout(copyTimeout);
+	});
+
+	const setCopyMessage = (message, duration) => {
+		if (copyTimeout) clearTimeout(copyTimeout);
+		copied = message;
+		copyTimeout = setTimeout(() => {
+			copied = 'click to share';
+			copyTimeout = null;
+		}, duration);
+	};
+
+	const rndmFreqs = () => {
+		for (const tone of tones) {
+			if (!tone.locked) {
+				tone.freq = rndmmtof();
 			}
-		});
-	};
-
-	const getUrl = () => {
-		let url = new URL(window.location.toString());
-		//validate query string
-		let validURL = validateURL(url);
-		return {
-			validURL,
-			url
-		};
-	};
-
-	let copyClick = () => {
-		let { validURL, url } = getUrl();
-		if (validURL) {
-			navigator.clipboard.writeText(url);
-			copied = 'sharing link copied!';
-			setTimeout(() => {
-				copied = 'click to share';
-			}, 1500);
-		} else if (!validURL) {
-			copied = 'ERROR: No tones active. Turn on at least one tone to share';
-			setTimeout(() => {
-				copied = 'click to share';
-			}, 3200);
+		}
+		if (tones.some((tone) => tone.status)) {
+			syncToneQuery(tones);
 		}
 	};
+
+	const copyClick = async () => {
+		const url = new URL(window.location.href);
+		if (tones.some((tone) => tone.status) || hasActiveToneParams(url)) {
+			try {
+				await navigator.clipboard.writeText(url.href);
+				setCopyMessage('sharing link copied!', 1500);
+			} catch {
+				setCopyMessage('ERROR: Could not copy link to clipboard', 3200);
+			}
+		} else {
+			setCopyMessage('ERROR: No tones active. Turn on at least one tone to share', 3200);
+		}
+	};
+
 	const handleToggle = (e) => {
-		$allData.forEach((x, i) => {
-			$allData[i].status = e.target.checked;
-		});
+		const checked = e.currentTarget.checked;
+		for (const tone of tones) {
+			tone.status = checked;
+		}
+		syncToneQuery(tones);
+	};
+
+	const handleUrlChange = () => {
+		syncToneQuery(tones);
 	};
 </script>
 
 <main>
 	{#if menuToggle}
 		<div class="menu">
-			<Menu on:close={() => (menuToggle = !menuToggle)} />
+			<Menu onclose={() => (menuToggle = false)} />
 		</div>
 	{:else}
-		<button class="menu" on:click={() => (menuToggle = !menuToggle)}>???</button>
+		<button type="button" class="menu" aria-label="Open menu" onclick={() => (menuToggle = true)}>
+			???
+		</button>
 	{/if}
-	<button class="rndm" on:click={rndmFreqs}>rndm</button>
 
-	{#each $allData as toneData, i (i)}
-		<Node toneId={i + 1} pan={i < $allData.length / 2 ? -1 : 1} bind:toneData />
+	<button type="button" class="rndm" onclick={rndmFreqs}>rndm</button>
+
+	{#each tones as tone, i (tone.id)}
+		<Node
+			{tone}
+			toneId={tone.id}
+			pan={i < tones.length / 2 ? -1 : 1}
+			onurlchange={handleUrlChange}
+		/>
 	{/each}
 
 	<input
 		title="turn all on/off"
+		aria-label="Turn all tones on or off"
 		type="checkbox"
-		name="startstop"
-		id="startstop"
-		on:change={handleToggle}
+		name="startstop-all"
+		id="startstop-all"
+		checked={allActive}
+		onchange={handleToggle}
 	/>
-	<label for="start-stop" />
 
 	<button
+		type="button"
 		title="click to copy tones4u sharing link to your clipboard"
 		class="copy"
-		on:click={copyClick}
+		onclick={copyClick}
 	>
 		{copied}
 	</button>
@@ -96,9 +121,8 @@
 
 <style>
 	main {
-		height: 97vh;
-		overflow-y: hidden;
-		min-height: 450px;
+		min-height: 100dvh;
+		padding: 4rem 1rem;
 		align-content: center;
 		display: flex;
 		flex-direction: column;

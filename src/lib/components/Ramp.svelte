@@ -1,31 +1,31 @@
 <script>
-	import { allData } from '#lib/data.js';
+	import { tones } from '#lib/data.svelte.js';
 
-	let rampTime = $allData[0].rampTime;
+	let rampTime = $state(tones[0].rampTime);
 
-	let rampChange = () => {
-		$allData.forEach((x, i) => {
-			$allData[i].rampTime = rampTime;
-		});
+	const rampChange = () => {
+		for (const tone of tones) {
+			tone.rampTime = rampTime;
+		}
 	};
 </script>
 
-<main>
+<div class="ramp">
 	<input
 		type="range"
 		name="ramptime"
 		id="ramptime"
-		min=".1"
+		min="0.1"
 		max="5"
 		bind:value={rampTime}
-		on:change={rampChange}
-		step=".01"
+		oninput={rampChange}
+		step="0.01"
 	/>
 	<label for="ramptime">{rampTime.toFixed(2)} sec{rampTime > 1 ? 's' : ''}</label>
-</main>
+</div>
 
 <style>
-	main {
+	.ramp {
 		width: 100%;
 		display: grid;
 		grid-template-columns: 3fr 1fr;
@@ -33,10 +33,11 @@
 		align-items: center;
 	}
 	label {
-		padding-left: rem;
+		padding-left: 0.5rem;
 	}
 	input {
 		width: 95%;
+		appearance: none;
 		-webkit-appearance: none;
 		background: transparent;
 		border: none;
