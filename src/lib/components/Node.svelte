@@ -101,12 +101,29 @@
 		}
 	};
 
-	const toggleLock = () => {
-		tone.locked = !tone.locked;
+	const lockToggle = (e) => {
+		if (!e.target.closest('input, label')) {
+			tone.locked = !tone.locked;
+		}
+	};
+
+	const handleKeydown = (e) => {
+		if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+			e.preventDefault();
+			tone.locked = !tone.locked;
+		}
 	};
 </script>
 
-<div class={['node', { locked: tone.locked }]}>
+<div
+	class={['node', { locked: tone.locked }]}
+	role="button"
+	tabindex="0"
+	aria-pressed={tone.locked}
+	title={tone.locked ? 'click to unlock frequency' : 'click to lock frequency'}
+	onclick={lockToggle}
+	onkeydown={handleKeydown}
+>
 	<input
 		title="click for tone"
 		aria-label={`Toggle tone ${toneId}`}
@@ -130,17 +147,6 @@
 			onchange={handleFreqChange}
 		/>
 	</label>
-
-	<button
-		type="button"
-		class="lock"
-		aria-pressed={tone.locked}
-		aria-label={tone.locked ? `Unlock tone ${toneId}` : `Lock tone ${toneId}`}
-		title={tone.locked ? 'click to unlock frequency' : 'click to lock frequency'}
-		onclick={toggleLock}
-	>
-		{tone.locked ? 'locked' : 'lock'}
-	</button>
 </div>
 
 <style>
@@ -151,10 +157,10 @@
 		flex-wrap: nowrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
 		min-width: 100px;
 		padding: 0.9rem;
 		font-size: 1rem;
+		cursor: pointer;
 	}
 	input[type='number'] {
 		width: 5.2rem;
@@ -187,22 +193,6 @@
 	.locked {
 		background: blue;
 	}
-	.lock {
-		background: transparent;
-		color: white;
-		font-family: inherit;
-		font-size: 0.85rem;
-		border: 1px solid white;
-		padding: 0.25rem 0.45rem;
-		cursor: pointer;
-	}
-	.lock:hover {
-		background: white;
-		color: red;
-	}
-	.locked .lock:hover {
-		color: blue;
-	}
 	::selection {
 		background: white;
 		color: blue;
@@ -219,6 +209,7 @@
 	input[type='checkbox'] {
 		width: 2.5rem;
 		height: 2.5rem;
+		margin-right: 0.9rem;
 		border-radius: 50%;
 		transition: all 1s;
 		border: 2px solid white;
