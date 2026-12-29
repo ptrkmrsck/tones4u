@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { MAX_FREQ, MIN_FREQ, parseFrequency } from '#lib/data.svelte.js';
 
-	let { tone, toneId, pan = 0, onurlchange } = $props();
+	let { tone, toneId, pan = 0, shared = false, onurlchange } = $props();
 
 	let inputValue = $derived(String(tone.freq));
 	let osc = $state.raw(null);
@@ -116,7 +116,7 @@
 </script>
 
 <div
-	class={['node', { locked: tone.locked }]}
+	class={['node', { locked: tone.locked, shared }]}
 	role="button"
 	tabindex="0"
 	aria-pressed={tone.locked}
@@ -193,6 +193,9 @@
 	}
 	.locked {
 		background: blue;
+	}
+	.shared {
+		outline: 2px solid white;
 	}
 	::selection {
 		background: white;
