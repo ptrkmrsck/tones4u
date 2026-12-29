@@ -7,6 +7,7 @@
 
 	let copied = $state('click to share');
 	let menuToggle = $state(false);
+	let sharedIds = $state([]);
 	let copyTimeout = null;
 
 	let allActive = $derived(tones.every((tone) => tone.status));
@@ -16,9 +17,17 @@
 		const queryTones = parseToneQuery(url);
 
 		if (queryTones.length > 0) {
-			for (const [index, freq] of queryTones) {
-				tones[index].freq = freq;
+			const loadedIds = [];
+			const loadedByIndex = Object.fromEntries(queryTones);
+			for (let i = 0; i < tones.length; i++) {
+				if (i in loadedByIndex) {
+					tones[i].freq = loadedByIndex[i];
+					loadedIds.push(tones[i].id);
+				} else {
+					tones[i].freq = rndmmtof();
+				}
 			}
+			sharedIds = loadedIds;
 		} else {
 			for (const tone of tones) {
 				tone.freq = rndmmtof();
@@ -64,8 +73,17 @@
 		}
 	};
 
+	const playSharedTones = () => {
+		for (const tone of tones) {
+			tone.status = sharedIds.includes(tone.id);
+		}
+		sharedIds = [];
+		syncToneQuery(tones);
+	};
+
 	const handleToggle = (e) => {
 		const checked = e.currentTarget.checked;
+		sharedIds = [];
 		for (const tone of tones) {
 			tone.status = checked;
 		}
@@ -73,6 +91,7 @@
 	};
 
 	const handleUrlChange = () => {
+		sharedIds = [];
 		syncToneQuery(tones);
 	};
 </script>
@@ -95,9 +114,16 @@
 			{tone}
 			toneId={tone.id}
 			pan={i < tones.length / 2 ? -1 : 1}
+			shared={sharedIds.includes(tone.id)}
 			onurlchange={handleUrlChange}
 		/>
 	{/each}
+
+	{#if sharedIds.length > 0}
+		<button type="button" class="play-shared" onclick={playSharedTones}>
+			play shared tones ({sharedIds.length})
+		</button>
+	{/if}
 
 	<input
 		title="turn all on/off"
@@ -168,6 +194,11 @@
 		top: 0;
 		z-index: 3;
 		max-width: 50%;
+	}
+	.play-shared {
+		position: static;
+		border: 1px solid white;
+		z-index: 1;
 	}
 
 	input[type='checkbox'] {
